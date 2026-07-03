@@ -152,6 +152,8 @@
   .vehAddBtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}
   .circlePlus{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font-size:15px;line-height:1;font-weight:700}
   .vehRow{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);margin-bottom:8px;cursor:pointer}
+  .vehCount{color:var(--muted);font-weight:700;letter-spacing:.5px}
+  .vehCount.full{color:var(--amber)}
   .vehRow .vehIcon{display:inline-flex;align-items:center;flex-shrink:0;color:var(--muted)}
   .vehRow .vehIcon svg{width:24px;height:24px}
   .vehRow .vehName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
@@ -427,7 +429,10 @@
     <button id="btnNewVeh" class="btn btnGhost vehAddBtn"><span class="circlePlus">+</span> <span data-i18n="reg_vehicle">Cadastrar veículo</span></button>
 
     <div id="vehListWrap" class="card">
-      <div class="eyebrow" data-i18n="my_vehicles">Meus veículos</div>
+      <div class="eyebrow" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span data-i18n="my_vehicles">Meus veículos</span>
+        <span id="vehCount" class="vehCount hide"></span>
+      </div>
       <div id="vehList"></div>
     </div>
 
@@ -682,7 +687,9 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const NM = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-const VERSION = "1.0.83";
+const VERSION = "1.0.86";
+const PREMIUM = false;            // versão gratuita (true = premium, sem limites)
+const FREE_VEHICLE_LIMIT = 3;     // máx. de veículos na versão gratuita
 
 // ===================== i18n =====================
 const MONTHS_LONG = {
@@ -759,7 +766,7 @@ tut_vehadd_t:"Cadastrar veículo", tut_vehadd_d:"Adicione um veículo com tipo, 
 tut_done_t:"Tudo pronto! 🎉", tut_done_d:"Você pode rever este tutorial quando quiser em Configurações. Bons quilômetros!",
 rev_unit_km:"km desde a configuração", rev_unit_days:"dias desde a configuração", rev_left_km:"Faltam {km} km — próxima revisão aos {due} km.", rev_over_km:"Revisão vencida há {km} km (limite aos {due} km).", rev_left_days:"Faltam {days} dias — próxima revisão em {date}.", rev_over_days:"Revisão vencida há {days} dias (era em {date}).",
 rev_reset:"Reiniciar contagem", rev_reset_confirm:"Reiniciar a contagem da revisão? A barra volta a zero e passa a contar os próximos km.", rev_reset_yes:"Continuar",
-rev_advance:"Avisar com antecedência", unit_day:"Dia(s)", unit_week:"Semana(s)", unit_month:"Mês", adv_max:"No máximo {n}",
+rev_advance:"Avisar com antecedência", unit_day:"Dia(s)", unit_week:"Semana(s)", unit_month:"Mês", adv_max:"No máximo {n}", liters_exceed_tank:"O total de litros desse registro excedem a capacidade do tanque do veículo.", veh_limit:"A versão gratuita permite até 3 veículos cadastrados.",
 oil_data:"Dados da troca de óleo", confirm_del_oil:"Tem certeza que deseja excluir esta troca de óleo?", del:"Excluir"
 },
 "pt-PT":{},
@@ -824,7 +831,7 @@ tut_vehadd_t:"Add vehicle", tut_vehadd_d:"Add a vehicle with type, tank, oil cap
 tut_done_t:"All set! 🎉", tut_done_d:"You can replay this tutorial anytime in Settings. Safe travels!",
 rev_unit_km:"km since setup", rev_unit_days:"days since setup", rev_left_km:"{km} km left — next service at {due} km.", rev_over_km:"Service overdue by {km} km (limit at {due} km).", rev_left_days:"{days} days left — next service on {date}.", rev_over_days:"Service overdue by {days} days (was due {date}).",
 rev_reset:"Reset counter", rev_reset_confirm:"Reset the service counter? The bar goes back to zero and starts counting the next km.", rev_reset_yes:"Continue",
-rev_advance:"Notify in advance", unit_day:"Day(s)", unit_week:"Week(s)", unit_month:"Month(s)", adv_max:"Max {n}",
+rev_advance:"Notify in advance", unit_day:"Day(s)", unit_week:"Week(s)", unit_month:"Month(s)", adv_max:"Max {n}", liters_exceed_tank:"The total liters in this entry exceed the vehicle's tank capacity.", veh_limit:"The free version allows up to 3 registered vehicles.",
 oil_data:"Oil change details", confirm_del_oil:"Are you sure you want to delete this oil change?", del:"Delete"
 },
 "es":{
@@ -888,7 +895,7 @@ tut_vehadd_t:"Registrar vehículo", tut_vehadd_d:"Añade un vehículo con tipo, 
 tut_done_t:"¡Todo listo! 🎉", tut_done_d:"Puedes volver a ver este tutorial cuando quieras en Ajustes. ¡Buen viaje!",
 rev_unit_km:"km desde la configuración", rev_unit_days:"días desde la configuración", rev_left_km:"Faltan {km} km — próxima revisión a los {due} km.", rev_over_km:"Revisión vencida hace {km} km (límite a los {due} km).", rev_left_days:"Faltan {days} días — próxima revisión el {date}.", rev_over_days:"Revisión vencida hace {days} días (era el {date}).",
 rev_reset:"Reiniciar conteo", rev_reset_confirm:"¿Reiniciar el conteo de la revisión? La barra vuelve a cero y empieza a contar los próximos km.", rev_reset_yes:"Continuar",
-rev_advance:"Avisar con antelación", unit_day:"Día(s)", unit_week:"Semana(s)", unit_month:"Mes(es)", adv_max:"Máximo {n}",
+rev_advance:"Avisar con antelación", unit_day:"Día(s)", unit_week:"Semana(s)", unit_month:"Mes(es)", adv_max:"Máximo {n}", liters_exceed_tank:"El total de litros de este registro supera la capacidad del tanque del vehículo.", veh_limit:"La versión gratuita permite hasta 3 vehículos registrados.",
 oil_data:"Datos del cambio de aceite", confirm_del_oil:"¿Seguro que quieres eliminar este cambio de aceite?", del:"Eliminar"
 }
 };
@@ -1422,6 +1429,7 @@ $("btnFuel").onclick=()=>{ readRowsFromDOM(); const kmEntered=numMil($("aKm").va
   if(!first && kmEntered<=0){ e.textContent="Informe os km rodados (Trip)."; e.classList.remove("hide"); return; } e.classList.add("hide");
   const total=Math.round(items.reduce((s,i)=>s+i.total,0)*100)/100;
   const liters=Math.round(items.reduce((s,i)=>s+i.liters,0)*100)/100;
+  const vCap=av(); if(vCap && (vCap.tank||0)>0 && liters > (vCap.tank)+1e-6){ e.textContent=t("liters_exceed_tank"); e.classList.remove("hide"); return; }
   const fuelLabel=items.map(i=>i.fuel).join(" + ");
   const ppl=liters>0?total/liters:0;
   const km = first ? 0 : kmEntered;            // 1º abast.: trip = 0 (km informado vira KM inicial)
@@ -1465,6 +1473,9 @@ $("btnOil").onclick=()=>{ const dur=numMil($("oDur").value), cost=numMil($("oCos
 
 // ---------- veículo ----------
 function renderVehList(){
+  const vc=$("vehCount");
+  if(!PREMIUM){ vc.classList.remove("hide"); vc.textContent=vehicles.length+"/"+FREE_VEHICLE_LIMIT; vc.classList.toggle("full", vehicles.length>=FREE_VEHICLE_LIMIT); }
+  else { vc.classList.add("hide"); }
   $("vehList").innerHTML = vehicles.map(v=>`
     <div class="vehRow" data-veh="${v.id}">
       <span class="vehIcon">${typeSvg(v.type)}</span>
@@ -1540,7 +1551,9 @@ $("vehDelBtn").onclick=()=>{ if(!vehFormId)return; const v=vehicles.find(x=>Stri
   }); };
 $("btnVehSave").onclick=()=>{
   const maker=$("vMaker").value.trim(), model=$("vModel").value.trim(), plate=$("vPlate").value.trim(); const e=$("vehErr");
-  if(!maker && !model && !plate){ e.textContent="Informe ao menos fabricante, modelo ou placa."; e.classList.remove("hide"); return; } e.classList.add("hide");
+  if(!maker && !model && !plate){ e.textContent="Informe ao menos fabricante, modelo ou placa."; e.classList.remove("hide"); return; }
+  if(!vehFormId && !PREMIUM && vehicles.length >= FREE_VEHICLE_LIMIT){ e.textContent=t("veh_limit"); e.classList.remove("hide"); return; }
+  e.classList.add("hide");
   askConfirm("Tem certeza que deseja salvar estes dados?","Salvar",()=>{
     let v;
     if(vehFormId){ v=vehicles.find(x=>String(x.id)===String(vehFormId)); }
